@@ -1,0 +1,205 @@
+# 经实测可用的免费稳定公开数据源清单
+# 权重 source_weight 范围 0.5 ~ 1.5（权威一手源权重更高）
+# domain_hint: 指定默认主域（ai | embodied | auto）；auto 表示按内容自动归类
+
+rss_feeds:
+  # --- 中文一线科技 / AI 媒体 ---
+  - name: "量子位"
+    url: "https://www.qbitai.com/feed"
+    lang: "zh"
+    domain_hint: "auto"
+    source_weight: 1.35
+    require_keyword_match: false
+
+  - name: "InfoQ中文"
+    url: "https://www.infoq.cn/feed"
+    lang: "zh"
+    domain_hint: "auto"
+    source_weight: 1.15
+    require_keyword_match: true
+
+  - name: "虎嗅"
+    url: "https://www.huxiu.com/rss/0.xml"
+    lang: "zh"
+    domain_hint: "auto"
+    source_weight: 1.05
+    require_keyword_match: true
+
+  - name: "IT之家"
+    url: "https://www.ithome.com/rss/"
+    lang: "zh"
+    domain_hint: "auto"
+    source_weight: 0.90
+    require_keyword_match: true
+
+  - name: "开源中国"
+    url: "https://www.oschina.net/news/rss"
+    lang: "zh"
+    domain_hint: "auto"
+    source_weight: 0.95
+    require_keyword_match: true
+
+  # --- 海外顶级实验室 / AI & Agent 一手源 ---
+  - name: "OpenAI News"
+    url: "https://openai.com/news/rss.xml"
+    lang: "en"
+    domain_hint: "ai"
+    source_weight: 1.50
+    require_keyword_match: false
+
+  - name: "Anthropic News"
+    url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.50
+    require_keyword_match: false
+
+  - name: "Google DeepMind"
+    url: "https://deepmind.google/blog/rss.xml"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.50
+    require_keyword_match: false
+
+  - name: "HuggingFace Blog"
+    url: "https://huggingface.co/blog/feed.xml"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.35
+    require_keyword_match: false
+
+  - name: "Simon Willison"
+    url: "https://simonwillison.net/atom/everything/"
+    lang: "en"
+    domain_hint: "ai"
+    source_weight: 1.30
+    require_keyword_match: true
+
+  # --- 商业 / 竞品 / 创投 / 新产品 ---
+  - name: "TechCrunch AI"
+    url: "https://techcrunch.com/category/artificial-intelligence/feed/"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.35
+    require_keyword_match: false
+
+  - name: "The Decoder"
+    url: "https://the-decoder.com/feed/"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.20
+    require_keyword_match: false
+
+  - name: "Product Hunt"
+    url: "https://www.producthunt.com/feed"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.20
+    require_keyword_match: true
+
+  - name: "NVIDIA Blog"
+    url: "https://blogs.nvidia.com/feed/"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.30
+    require_keyword_match: true
+
+  # --- 具身智能与机器人垂类权威源 ---
+  - name: "IEEE Spectrum Robotics"
+    url: "https://spectrum.ieee.org/feeds/topic/robotics.rss"
+    lang: "en"
+    domain_hint: "embodied"
+    source_weight: 1.45
+    require_keyword_match: false
+
+  - name: "IEEE Spectrum AI"
+    url: "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.25
+    require_keyword_match: false
+
+  - name: "Robohub"
+    url: "https://robohub.org/feed/"
+    lang: "en"
+    domain_hint: "embodied"
+    source_weight: 1.35
+    require_keyword_match: false
+
+  - name: "MarkTechPost"
+    url: "https://www.marktechpost.com/feed/"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.05
+    require_keyword_match: false
+
+  # --- 每日热门开源（热门强信号）---
+  - name: "GitHub Trending All"
+    url: "https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.35
+    require_keyword_match: true
+    is_hot_feed: true
+
+  - name: "GitHub Trending Python"
+    url: "https://mshibanami.github.io/GitHubTrendingRSS/daily/python.xml"
+    lang: "en"
+    domain_hint: "auto"
+    source_weight: 1.35
+    require_keyword_match: true
+    is_hot_feed: true
+
+# 结构化 API 数据源（提供真实的互动热度指标：points / upvotes / stars）
+api_sources:
+  hackernews:
+    enabled: true
+    source_weight: 1.35
+    lookback_hours: 96
+    min_points: 20
+    queries:
+      - query: "LLM"
+        domain_hint: "ai"
+        hits_per_page: 15
+      - query: "OpenAI"
+        domain_hint: "ai"
+        hits_per_page: 12
+      - query: "robotics"
+        domain_hint: "embodied"
+        hits_per_page: 15
+      - query: "humanoid"
+        domain_hint: "embodied"
+        hits_per_page: 12
+
+  huggingface_papers:
+    enabled: true
+    source_weight: 1.30
+    min_upvotes: 8
+    max_items: 35
+
+  arxiv:
+    enabled: true
+    source_weight: 1.10
+    queries:
+      - category: "cs.RO"
+        terms: ["embodied", "humanoid", "vision-language-action", "manipulation", "dexterous"]
+        domain_hint: "embodied"
+        max_results: 20
+      - category: "cs.AI"
+        terms: ["multimodal", "reasoning", "world model", "foundation model"]
+        domain_hint: "ai"
+        max_results: 18
+
+  github_search:
+    enabled: true
+    source_weight: 1.25
+    lookback_days: 7
+    created_lookback_days: 14
+    min_stars: 50
+    queries:
+      - q: "(llm OR multimodal OR inference) stars:>80"
+        domain_hint: "ai"
+        per_page: 15
+      - q: "(embodied-ai OR humanoid OR robotics OR vla OR isaac) stars:>30"
+        domain_hint: "embodied"
+        per_page: 15

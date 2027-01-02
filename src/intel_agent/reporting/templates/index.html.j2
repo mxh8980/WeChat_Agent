@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI · 具身智能 每日情报归档</title>
+  <style>
+    body {
+      margin: 0; background: #f6f8fa; color: #1f2328;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 20px 14px 48px; }
+    h1 { font-size: 21px; margin: 0 0 6px; }
+    .sub { color: #59636e; font-size: 13px; margin-bottom: 18px; }
+    .card {
+      display: block; text-decoration: none; color: inherit;
+      background: #fff; border: 1px solid #d8dee4; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .card:hover { border-color: #0969da; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .date { font-size: 16px; font-weight: 700; color: #0969da; }
+    .counts { font-size: 12px; color: #59636e; }
+    .desc { font-size: 13.5px; color: #24292f; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>每日情报归档（AI · 具身智能）</h1>
+    <div class="sub">按质量阈值“宁缺毋滥”筛选 · 最新报告：{{ latest_date }}</div>
+    {% for s in summaries %}
+    <a class="card" href="reports/{{ s.report_date }}.html">
+      <div class="row">
+        <span class="date">{{ s.report_date }}</span>
+        <span class="counts">
+          共 {{ s.final_selected }} 条（AI {{ s.per_domain_selected.get("ai", 0) }} · 具身 {{ s.per_domain_selected.get("embodied", 0) }}）
+        </span>
+      </div>
+      <div class="desc">{{ s.executive_summary }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</body>
+</html>

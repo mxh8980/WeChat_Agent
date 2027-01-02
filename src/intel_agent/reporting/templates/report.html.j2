@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日情报报告 · {{ report.report_date }}</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --hot-bg: #ffebe9;
+      --hot-fg: #cf222e;
+      --new-bg: #dafbe1;
+      --new-fg: #1a7f37;
+      --both-bg: #ddf4ff;
+      --both-fg: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 16px 14px 48px; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .hero h1 { margin: 0; font-size: 20px; }
+    .back-link { font-size: 13px; color: var(--accent); text-decoration: none; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .stats-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .stat-pill {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 10px; font-size: 12px; color: var(--text);
+    }
+    .summary-box {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .trend-note {
+      margin-top: 8px; padding: 8px 10px; background: #f0f7ff; border-radius: 8px;
+      font-size: 13px; color: #1b3a57;
+    }
+    .top-picks {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .section-title { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+    .pick-item {
+      display: block; text-decoration: none; color: inherit;
+      background: #fff8f8; border: 1px solid #ffdce0; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .pick-item:last-child { margin-bottom: 0; }
+    .pick-title { font-weight: 600; color: var(--text); font-size: 14px; }
+    .pick-why { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .sticky-nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(246, 248, 250, 0.95); backdrop-filter: blur(6px);
+      padding: 8px 0; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 5px 11px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .domain-header {
+      margin: 18px 0 10px; font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .domain-count { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px 16px; margin-bottom: 12px; scroll-margin-top: 64px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .code-badge {
+      background: #1f2328; color: #fff; font-weight: 700; font-size: 12px;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .sig-badge { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .sig-new { background: var(--new-bg); color: var(--new-fg); }
+    .sig-hot { background: var(--hot-bg); color: var(--hot-fg); }
+    .sig-both { background: var(--both-bg); color: var(--both-fg); }
+    .mat-badge {
+      font-size: 11.5px; font-weight: 500; padding: 2px 7px; border-radius: 6px;
+      background: #eaeef2; color: #24292f;
+    }
+    .act-badge { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .act-focus { background: #fff8c5; color: #9a6700; border: 1px solid #eed888; }
+    .act-watch { background: #f3f4f6; color: #57606a; }
+    .act-info { background: #f6f8fa; color: #6e7781; }
+    .score-badge { font-size: 12px; color: var(--muted); margin-left: auto; }
+    .card h3 { margin: 4px 0 6px; font-size: 16px; line-height: 1.4; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); text-decoration: underline; }
+    .sub-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .block {
+      background: var(--bg); border-radius: 8px; padding: 9px 11px; font-size: 13.5px;
+    }
+    .block-label { font-size: 12px; font-weight: 700; color: #24292f; margin-bottom: 3px; }
+    .tags { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 11px; color: var(--muted); background: var(--bg); padding: 2px 7px; border-radius: 4px; }
+    .empty-note {
+      background: var(--card); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 14px; color: var(--muted); font-size: 13px;
+    }
+    details.audit {
+      margin-top: 24px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <h1>每日情报报告 · {{ report.report_date }}</h1>
+        <a class="back-link" href="../index.html">← 历史归档</a>
+      </div>
+      <div class="meta">
+        生成时间：{{ report.generated_at }} · 模式：{{ "LLM 深度分析" if report.stats.analysis_mode == "llm" else "规则初筛试运行" }}
+      </div>
+      <div class="stats-bar">
+        <span class="stat-pill">采集 {{ report.stats.total_collected }}</span>
+        <span class="stat-pill">去重 {{ report.stats.after_dedup }}</span>
+        <span class="stat-pill"><strong>精选 {{ report.stats.final_selected }} 条（宁缺毋滥）</strong></span>
+        <span class="stat-pill">AI {{ report.stats.per_domain_selected.get("ai", 0) }}/{{ report.stats.per_domain_max.get("ai", 10) }}</span>
+        <span class="stat-pill">具身智能 {{ report.stats.per_domain_selected.get("embodied", 0) }}/{{ report.stats.per_domain_max.get("embodied", 10) }}</span>
+      </div>
+      <div class="summary-box">
+        <div><strong>精选摘要：</strong>{{ report.executive_summary }}</div>
+        {% if report.cross_domain_trend %}
+        <div class="trend-note"><strong>跨领域观察：</strong>{{ report.cross_domain_trend }}</div>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if report.top_picks %}
+    <section class="top-picks">
+      <h2 class="section-title">今日 Top {{ report.top_picks|length }} 必看</h2>
+      {% for pick in report.top_picks %}
+      <a class="pick-item" href="#{{ pick.code }}">
+        <div class="pick-title">{{ loop.index }}. [{{ pick.code }} · {{ pick.domain_short }}] {{ pick.title_zh }}</div>
+        <div class="pick-why">{{ pick.why_must_read }}</div>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <nav class="sticky-nav">
+      <div class="btn-group" id="domainFilters">
+        <button class="filter-btn active" data-domain="all">全部 ({{ report.stats.final_selected }})</button>
+        {% for sec in sections %}
+        <button class="filter-btn" data-domain="{{ sec.key }}">{{ sec.cfg.code_prefix }} {{ sec.cfg.short_name }} ({{ sec.entries|length }})</button>
+        {% endfor %}
+      </div>
+      <div class="btn-group" id="signalFilters">
+        <button class="filter-btn active" data-signal="all">全部标签</button>
+        <button class="filter-btn" data-signal="最新">最新</button>
+        <button class="filter-btn" data-signal="热门">热门</button>
+        <button class="filter-btn" id="focusOnlyBtn" data-focus="0">仅看重点跟进</button>
+      </div>
+    </nav>
+
+    {% for sec in sections %}
+    <section class="domain-section" data-domain="{{ sec.key }}">
+      <div class="domain-header">
+        <span>{{ sec.cfg.code_prefix }}. {{ sec.cfg.name }}</span>
+        <span class="domain-count">入选 {{ sec.entries|length }}/{{ sec.cfg.max_items }}（低于阈值已过滤）</span>
+      </div>
+
+      {% if not sec.entries %}
+      <div class="empty-note">今日无达标高价值条目（宁缺毋滥，未补齐低质内容）。</div>
+      {% else %}
+      {% for item in sec.entries %}
+      <article class="card" id="{{ item.code }}" data-domain="{{ item.domain }}" data-signal="{{ item.signal_tag }}" data-action="{{ item.action_level }}">
+        <div class="card-head">
+          <span class="code-badge">{{ item.code }}</span>
+          {% if item.signal_tag == "最新" %}
+            <span class="sig-badge sig-new">最新</span>
+          {% elif item.signal_tag == "热门" %}
+            <span class="sig-badge sig-hot">热门</span>
+          {% else %}
+            <span class="sig-badge sig-both">最新·热门</span>
+          {% endif %}
+          <span class="mat-badge">{{ item.maturity_stage }}</span>
+          {% if item.action_level == "重点跟进" %}
+            <span class="act-badge act-focus">★ 重点跟进</span>
+          {% elif item.action_level == "持续观察" %}
+            <span class="act-badge act-watch">持续观察</span>
+          {% else %}
+            <span class="act-badge act-info">仅作了解</span>
+          {% endif %}
+          <span class="score-badge">质量 {{ "%.1f"|format(item.quality_score) }}/10 · 规则 {{ "%.0f"|format(item.rule_score) }}</span>
+        </div>
+        <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title_zh }}</a></h3>
+        <div class="sub-meta">
+          {{ item.source_name }} · {{ item.published_at }} · {{ item.heat_evidence }}
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>{{ item.core_facts }}</div>
+          </div>
+          <div class="block">
+            <div class="block-label">关键数据与硬指标</div>
+            <div>{{ item.key_metrics }}</div>
+          </div>
+          <div class="block">
+            <div class="block-label">落地瓶颈与风险</div>
+            <div>{{ item.bottleneck_and_risk }}</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与产业链环节</div>
+            <div>{{ item.business_opportunity }}</div>
+          </div>
+        </div>
+        {% if item.keywords %}
+        <div class="tags">
+          {% for kw in item.keywords %}<span class="tag">#{{ kw }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    <details class="audit">
+      <summary>数据源运行日志（共 {{ report.stats.source_stats|length }} 个公开源）</summary>
+      <table>
+        <thead>
+          <tr><th>数据源</th><th>状态</th><th>采集数</th><th>错误信息</th></tr>
+        </thead>
+        <tbody>
+          {% for name, st in report.stats.source_stats.items() %}
+          <tr>
+            <td>{{ name }}</td>
+            <td>{{ st.status }}</td>
+            <td>{{ st.count }}</td>
+            <td>{{ st.get("error", "-") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <script>
+    let activeDomain = "all";
+    let activeSignal = "all";
+    let focusOnly = false;
+
+    function applyFilters() {
+      document.querySelectorAll(".domain-section").forEach(sec => {
+        const d = sec.dataset.domain;
+        sec.classList.toggle("hidden", activeDomain !== "all" && d !== activeDomain);
+      });
+      document.querySelectorAll(".card").forEach(card => {
+        const sig = card.dataset.signal || "";
+        const act = card.dataset.action || "";
+        const matchSignal = activeSignal === "all" || sig.includes(activeSignal);
+        const matchFocus = !focusOnly || act === "重点跟进";
+        card.classList.toggle("hidden", !(matchSignal && matchFocus));
+      });
+    }
+
+    document.querySelectorAll("#domainFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#domainFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeDomain = btn.dataset.domain;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll("#signalFilters .filter-btn[data-signal]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#signalFilters .filter-btn[data-signal]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSignal = btn.dataset.signal;
+        applyFilters();
+      });
+    });
+
+    const focusBtn = document.getElementById("focusOnlyBtn");
+    if (focusBtn) {
+      focusBtn.addEventListener("click", () => {
+        focusOnly = !focusOnly;
+        focusBtn.classList.toggle("active", focusOnly);
+        applyFilters();
+      });
+    }
+
+    document.querySelectorAll(".pick-item").forEach(link => {
+      link.addEventListener("click", () => {
+        activeDomain = "all";
+        activeSignal = "all";
+        focusOnly = false;
+        document.querySelectorAll("#domainFilters .filter-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        document.querySelectorAll("#signalFilters .filter-btn[data-signal]").forEach((b, i) => b.classList.toggle("active", i === 0));
+        if (focusBtn) focusBtn.classList.remove("active");
+        applyFilters();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+# 每日情报深度报告 | {{ report.report_date }}
+
+> 生成时间：{{ report.generated_at }} | 分析模式：{{ "LLM 深度分析" if report.stats.analysis_mode == "llm" else "规则初筛（未配置 LLM_API_KEY）" }}
+> 漏斗统计：采集 **{{ report.stats.total_collected }}** 条 → 去重 **{{ report.stats.after_dedup }}** 条 → 候选 **{{ report.stats.candidates_sent_to_llm }}** 条 → 精选 **{{ report.stats.final_selected }}** 条（宁缺毋滥）
+
+## 一、今日全景摘要
+
+{{ report.executive_summary }}
+
+{% if report.cross_domain_trend %}
+**跨领域观察**：{{ report.cross_domain_trend }}
+{% endif %}
+
+{% if report.top_picks %}
+## 二、今日 Top {{ report.top_picks|length }} 必看
+
+{% for pick in report.top_picks %}
+{{ loop.index }}. **[{{ pick.code }} · {{ pick.domain_short }}] {{ pick.title_zh }}**
+   - {{ pick.why_must_read }}
+{% endfor %}
+{% endif %}
+
+## 三、分领域深度拆解
+
+{% for sec in sections %}
+---
+
+### {{ sec.cfg.code_prefix }}. {{ sec.cfg.name }}（入选 {{ sec.entries|length }}/{{ sec.cfg.max_items }}）
+
+{% if not sec.entries %}
+今日经质量阈值过滤后无达标条目（按“宁缺毋滥”原则未补齐）。
+{% else %}
+{% for item in sec.entries %}
+#### [{{ item.code }}] {{ item.title_zh }}
+
+- **标签**：`{{ item.signal_tag }}` | **成熟度**：`{{ item.maturity_stage }}` | **跟进级别**：`{{ item.action_level }}` | **质量分**：`{{ "%.1f"|format(item.quality_score) }}/10` | **来源**：{{ item.source_name }} | **发布时间**：{{ item.published_at }}
+- **冷热证据**：{{ item.heat_evidence }}
+- **原文标题**：{{ item.original_title }}
+- **原文链接**：<{{ item.url }}>
+- **核心事实**：{{ item.core_facts }}
+- **关键数据与硬指标**：{{ item.key_metrics }}
+- **落地瓶颈与风险**：{{ item.bottleneck_and_risk }}
+- **商业机会与产业链环节**：{{ item.business_opportunity }}
+{% if item.keywords %}
+- **关键词**：{{ item.keywords | join(" · ") }}
+{% endif %}
+
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+---
+
+## 四、数据源健康度（透明度日志）
+
+| 数据源 | 状态 | 采集数 | 备注 |
+| :--- | :--- | ---: | :--- |
+{% for name, st in report.stats.source_stats.items() %}
+| {{ name }} | {{ st.status }} | {{ st.count }} | {{ st.get("error", "-") }} |
+{% endfor %}

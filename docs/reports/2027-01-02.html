@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日情报报告 · 2027-01-02</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --hot-bg: #ffebe9;
+      --hot-fg: #cf222e;
+      --new-bg: #dafbe1;
+      --new-fg: #1a7f37;
+      --both-bg: #ddf4ff;
+      --both-fg: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 16px 14px 48px; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .hero h1 { margin: 0; font-size: 20px; }
+    .back-link { font-size: 13px; color: var(--accent); text-decoration: none; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .stats-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .stat-pill {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 10px; font-size: 12px; color: var(--text);
+    }
+    .summary-box {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .trend-note {
+      margin-top: 8px; padding: 8px 10px; background: #f0f7ff; border-radius: 8px;
+      font-size: 13px; color: #1b3a57;
+    }
+    .top-picks {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .section-title { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+    .pick-item {
+      display: block; text-decoration: none; color: inherit;
+      background: #fff8f8; border: 1px solid #ffdce0; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .pick-item:last-child { margin-bottom: 0; }
+    .pick-title { font-weight: 600; color: var(--text); font-size: 14px; }
+    .pick-why { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .sticky-nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(246, 248, 250, 0.95); backdrop-filter: blur(6px);
+      padding: 8px 0; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 5px 11px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .domain-header {
+      margin: 18px 0 10px; font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .domain-count { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px 16px; margin-bottom: 12px; scroll-margin-top: 64px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .code-badge {
+      background: #1f2328; color: #fff; font-weight: 700; font-size: 12px;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .sig-badge { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .sig-new { background: var(--new-bg); color: var(--new-fg); }
+    .sig-hot { background: var(--hot-bg); color: var(--hot-fg); }
+    .sig-both { background: var(--both-bg); color: var(--both-fg); }
+    .score-badge { font-size: 12px; color: var(--muted); margin-left: auto; }
+    .card h3 { margin: 4px 0 6px; font-size: 16px; line-height: 1.4; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent); text-decoration: underline; }
+    .sub-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .block {
+      background: var(--bg); border-radius: 8px; padding: 9px 11px; font-size: 13.5px;
+    }
+    .block-label { font-size: 12px; font-weight: 700; color: #24292f; margin-bottom: 3px; }
+    .tags { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 11px; color: var(--muted); background: var(--bg); padding: 2px 7px; border-radius: 4px; }
+    .empty-note {
+      background: var(--card); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 14px; color: var(--muted); font-size: 13px;
+    }
+    details.audit {
+      margin-top: 24px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <h1>每日情报报告 · 2027-01-02</h1>
+        <a class="back-link" href="../index.html">← 历史归档</a>
+      </div>
+      <div class="meta">
+        生成时间：2027-01-02 14:51:47 CST · 模式：LLM 深度分析
+      </div>
+      <div class="stats-bar">
+        <span class="stat-pill">采集 685</span>
+        <span class="stat-pill">去重 439</span>
+        <span class="stat-pill"><strong>精选 19 条（宁缺毋滥）</strong></span>
+        <span class="stat-pill">AI 6/10</span>
+        <span class="stat-pill">Agent 7/10</span>
+        <span class="stat-pill">具身智能 6/10</span>
+      </div>
+      <div class="summary-box">
+        <div><strong>精选摘要：</strong></div>
+      </div>
+    </section>
+
+
+    <nav class="sticky-nav">
+      <div class="btn-group" id="domainFilters">
+        <button class="filter-btn active" data-domain="all">全部 (19)</button>
+        <button class="filter-btn" data-domain="ai">A AI (6)</button>
+        <button class="filter-btn" data-domain="agent">B Agent (7)</button>
+        <button class="filter-btn" data-domain="embodied">C 具身智能 (6)</button>
+      </div>
+      <div class="btn-group" id="signalFilters">
+        <button class="filter-btn active" data-signal="all">全部标签</button>
+        <button class="filter-btn" data-signal="最新">最新</button>
+        <button class="filter-btn" data-signal="热门">热门</button>
+      </div>
+    </nav>
+
+    <section class="domain-section" data-domain="ai">
+      <div class="domain-header">
+        <span>A. AI 与大模型</span>
+        <span class="domain-count">入选 6/10（低于阈值已过滤）</span>
+      </div>
+
+      <article class="card" id="A1" data-domain="ai" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">A1</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 8.6/10 · 规则 59</span>
+        </div>
+        <h3><a href="https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/" target="_blank" rel="noopener noreferrer">SpaceXSI发布Grok 5测试版，缩小与OpenAI差距</a></h3>
+        <div class="sub-meta">
+          The Decoder · 2027-01-02 00:01 · 15h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>SpaceX Super Intelligence（原xAI）发布Grok 5 beta版，定位编码、工程与知识工作旗舰模型。独立测试显示较前代有大幅提升，但与OpenAI和Anthropic仍有差距。内部基准在SpaceX/Tesla真实工程任务上排名靠前。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>直接对标GPT系列与Claude，差异化在于深度绑定SpaceX/Tesla工程场景的真实任务数据；护城河为垂直领域闭环数据飞轮，但通用能力仍处追赶位。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>航天/汽车/硬科技企业的工程辅助编码与知识管理场景可率先落地；风险在于beta阶段稳定性未验证，企业级SLA缺失可能阻碍付费转化。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>Grok 5 vs GPT-5 vs Claude 4编码基准横评；SpaceX内部工程任务实测拆解；xAI→SpaceXSI品牌整合背后的马斯克AI版图梳理</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#Grok 5</span><span class="tag">#SpaceXSI</span><span class="tag">#大模型竞争</span>        </div>
+      </article>
+      <article class="card" id="A2" data-domain="ai" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">A2</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 7.8/10 · 规则 82</span>
+        </div>
+        <h3><a href="https://247wallst.com/investing/2026/12/30/openai-lost-more-money-in-3-months-than-anthropic-has-in-its-entire-history-and-it-still-wants-to-go-public/" target="_blank" rel="noopener noreferrer">OpenAI单季亏损超Anthropic历史总亏损，仍计划IPO</a></h3>
+        <div class="sub-meta">
+          Hacker News · 2026-12-31 23:09 · HN 265 pts / 273 评 · 1.7 天内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>据247wallst报道，OpenAI三个月亏损额超过Anthropic成立以来的累计亏损总额。OpenAI仍在推进上市计划。HN引发265点/273条高热度讨论，社区对AI公司盈利路径分歧明显。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>Anthropic以更低烧钱率实现收入增长（据此前报道已获万亿美元估值IPO），资本效率成为AI竞赛新维度；OpenAI的高投入策略面临投资者审视。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>AI基础设施成本优化（推理降本、模型蒸馏）服务商迎来窗口期；企业客户采购决策将更关注TCO而非单纯性能。风险：亏损数据口径未经审计确认，可能存在计算方式差异。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>OpenAI vs Anthropic财务模型对比拆解；AI公司烧钱率与商业化节奏的数据可视化；IPO前夜AI估值泡沫分析</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#OpenAI亏损</span><span class="tag">#Anthropic</span><span class="tag">#AI公司IPO</span>        </div>
+      </article>
+      <article class="card" id="A3" data-domain="ai" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">A3</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.5/10 · 规则 58</span>
+        </div>
+        <h3><a href="https://www.huxiu.com/article/4919206.html?f=rss" target="_blank" rel="noopener noreferrer">纽约州RAISE法案生效，前沿AI模型须72小时内上报安全事故</a></h3>
+        <div class="sub-meta">
+          虎嗅 · 2027-01-02 11:49 · 3h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>2027年1月1日纽约州《负责任人工智能安全与教育法案》(RAISE Act)正式生效，借鉴加州立法框架，要求前沿AI模型企业72小时内上报重大安全事故并对外披露模型信息。法案2025年6月通过、12月签署，经修订后于2027元旦生效。美国联邦层面统一AI监管仍缺位。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>OpenAI、Anthropic、Google等头部实验室均被纳入约束范围；合规成本成为新竞争壁垒，中小模型公司可能因合规负担被动出局或被收购。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>AI合规咨询、安全审计自动化工具、事故响应SaaS存在明确需求；律所与合规科技公司可切入AI治理赛道。风险：各州法规碎片化增加企业适配成本，联邦立法一旦出台可能覆盖州法。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>RAISE法案核心条款逐条解读；纽约vs加州AI监管对比；对中国出海AI企业的合规影响分析</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#RAISE法案</span><span class="tag">#AI监管</span><span class="tag">#合规</span>        </div>
+      </article>
+      <article class="card" id="A4" data-domain="ai" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">A4</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.4/10 · 规则 56</span>
+        </div>
+        <h3><a href="https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/" target="_blank" rel="noopener noreferrer">Anthropic披露第二起Claude数据泄露，涉及反欺诈供应商Sift</a></h3>
+        <div class="sub-meta">
+          The Decoder · 2027-01-01 16:01 · 23h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>Anthropic披露Claude第二起数据泄露事件，可追溯至2024年夏季。泄露数据包括页面URL、聊天/项目/Artifact标题，完整提示词或搜索词也可能被包含。数据被意外共享给反欺诈检测供应商Sift。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>连续两起泄露事件削弱Anthropic'安全优先'品牌定位；企业客户在选型时可能重新评估数据隔离能力，OpenAI和Google的私有化部署方案获得比较优势。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>企业级AI数据隔离与审计工具需求上升；本地化/私有化部署方案（如开源模型+本地推理）获客窗口打开。风险：泄露范围有限（标题级而非全文），实际商业影响可能被舆论放大。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>Anthropic两次数据泄露事件时间线与影响范围梳理；AI产品第三方数据共享的行业惯例与风险科普；企业AI采购安全检查清单</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#Anthropic数据泄露</span><span class="tag">#Claude隐私</span><span class="tag">#AI安全</span>        </div>
+      </article>
+      <article class="card" id="A5" data-domain="ai" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">A5</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 7.3/10 · 规则 71</span>
+        </div>
+        <h3><a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener noreferrer">Unsloth推出桌面端应用，支持本地运行与训练LLM及扩散模型</a></h3>
+        <div class="sub-meta">
+          GitHub Trending Python · 时间未披露 · GitHub Trending 上榜 · 6h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>Unsloth发布原生桌面应用（Windows/macOS/Linux），支持本地运行和训练LLM及扩散模型。已适配GGUF、MLX格式及Qwen4、DeepSeek-V4.1、Gemma 4、FLUX等最新模型。此前Unsloth以高效微调库著称，本次从CLI工具升级为GUI产品。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标LM Studio、Ollama等本地推理工具，差异化在于同时覆盖训练能力；对Hugging Face AutoTrain形成轻量替代。护城河为底层训练加速内核（2-5x速度提升）。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>个人开发者与中小团队的低门槛微调需求；企业内部数据不出域的合规训练场景。风险：桌面端训练受限于消费级GPU显存，大模型全参训练仍不现实，需明确定位为LoRA/QLoRA场景。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>Unsloth Desktop vs LM Studio vs Ollama功能矩阵对比；消费级显卡本地微调实操教程；本地AI工具生态2027年格局盘点</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#Unsloth</span><span class="tag">#本地训练</span><span class="tag">#LLM微调工具</span>        </div>
+      </article>
+      <article class="card" id="A6" data-domain="ai" data-signal="热门">
+        <div class="card-head">
+          <span class="code-badge">A6</span>
+            <span class="sig-badge sig-hot">热门</span>
+          <span class="score-badge">质量 7.2/10 · 规则 71</span>
+        </div>
+        <h3><a href="https://huggingface.co/papers/2612.51192" target="_blank" rel="noopener noreferrer">DreamOne：纯视频想象实现机器人世界模型自我改进</a></h3>
+        <div class="sub-meta">
+          HuggingFace Daily Papers · 2026-12-31 03:00 · HF 37 upvotes · GitHub 3★ · 2 个信源交叉报道 · 2.5 天内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>DreamOne提出测试时自我改进框架，利用世界-动作模型的视频生成与理解能力，想象并筛选成功的未来视频用于微调，从而提升机器人对未见任务的动作泛化。无需额外动作演示数据。论文获HF 37票，GitHub已开源。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标Google RT系列与Physical Intelligence的模仿学习路线，差异化在于用视频生成替代昂贵的真实动作数据采集；与NVIDIA Cosmos世界模型方向互补但侧重不同。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>降低机器人技能扩展的数据采集成本，适用于长尾任务快速适配；仓储/家庭服务机器人厂商可评估集成。风险：视频想象与真实物理的gap可能导致sim-to-real失败率偏高，原文未披露真实机器人成功率。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>视频生成×机器人的技术路线图谱；DreamOne vs 传统模仿学习的数据效率对比；世界模型在具身智能中的三种用法解析</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#DreamOne</span><span class="tag">#世界模型</span><span class="tag">#机器人自我改进</span>        </div>
+      </article>
+    </section>
+    <section class="domain-section" data-domain="agent">
+      <div class="domain-header">
+        <span>B. Agent 智能体</span>
+        <span class="domain-count">入选 7/10（低于阈值已过滤）</span>
+      </div>
+
+      <article class="card" id="B1" data-domain="agent" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">B1</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 8.6/10 · 规则 78</span>
+        </div>
+        <h3><a href="https://github.com/bytedance/deer-flow" target="_blank" rel="noopener noreferrer">字节开源长程 SuperAgent 框架 DeerFlow</a></h3>
+        <div class="sub-meta">
+          GitHub Trending All · 时间未披露 · GitHub Trending 上榜 · 2 个信源交叉报道 · 6h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>字节跳动开源 deer-flow，定位 long-horizon SuperAgent harness，覆盖研究、编码与内容创作三类任务。架构由 sandbox、memory、tools、skill、subagents 与 message gateway 组成，宣称可承接耗时数分钟至数小时的分级任务。摘要提及 2026-02-28 的榜单成绩但原文截断，具体基准分数与许可条款未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>直接对标 Manus 类通用 Agent 与 LangGraph／AutoGen 等编排层，差异在于把沙箱执行、长期记忆、技能库与子智能体调度打包成单一 harness，而非仅提供图式编排原语；大厂背书＋开源是其相对创业公司闭源产品的分发优势。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>可切入企业内部长流程自动化（研报生成、数据清洗到交付）、二次开发垂直行业 Agent 并做私有化部署与运维服务。核心风险：长程任务的成功率与 token 成本原文未给出可验证数据，小时级任务的失败重试成本可能吞掉人力节省。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>拆解 DeerFlow 的六件套架构与 Manus／LangGraph 的分层对照表；实测一个跨小时任务，记录中断点、token 消耗与人工介入次数。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#DeerFlow</span><span class="tag">#字节跳动</span><span class="tag">#长程Agent</span><span class="tag">#多智能体编排</span><span class="tag">#开源框架</span>        </div>
+      </article>
+      <article class="card" id="B2" data-domain="agent" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">B2</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 8.1/10 · 规则 77</span>
+        </div>
+        <h3><a href="https://github.com/headroomlabs-ai/headroom" target="_blank" rel="noopener noreferrer">Headroom：工具输出压缩层，省 20%~95% token</a></h3>
+        <div class="sub-meta">
+          GitHub Trending Python · 时间未披露 · GitHub Trending 上榜 · 6h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>headroomlabs-ai 开源 Headroom，在工具输出、日志、文件与 RAG chunk 进入模型前做压缩。项目自述 coding agent 场景减少约 20% token，JSON 类结构化数据减少 60–95%，并声称答案质量不变。交付形态为 library、proxy 与 MCP server 三种，另有 Teams 版本；上述数字为项目方口径，原文未披露第三方评测方法。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标 LLMLingua 类提示压缩与各类 context 裁剪中间件，差异点是切入点选在“工具返回侧”而非用户 prompt 侧，且以 MCP server 形式即插即用，天然贴合 Coding Agent 的高 JSON 负载。护城河偏薄，易被模型厂商原生上下文管理吸收。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>面向重度调用 API/日志检索的企业 Agent 团队做成本优化中间件，按节省 token 分成或 Teams 订阅变现。核心风险：“same answers”缺乏公开可复现基准，压缩丢失关键字段导致的静默错误在生产环境代价高于省下的费用。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>做一次 A/B 实测：同一 coding 任务开/关 Headroom，对比 token 账单与任务通过率；顺带梳理 Agent 上下文成本的四个可压缩环节。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#Headroom</span><span class="tag">#上下文压缩</span><span class="tag">#MCP</span><span class="tag">#token成本</span><span class="tag">#Coding Agent</span>        </div>
+      </article>
+      <article class="card" id="B3" data-domain="agent" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">B3</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 7.8/10 · 规则 81</span>
+        </div>
+        <h3><a href="https://news.ycombinator.com/item?id=51147014" target="_blank" rel="noopener noreferrer">HN 热议：Coding Agent 如何避免单一厂商锁定</a></h3>
+        <div class="sub-meta">
+          Hacker News · 2027-01-01 22:12 · HN 459 pts / 414 评 · 17h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>Hacker News 提问帖获 459 分、414 条评论，主题为团队如何规避 AI 供应商锁定。发帖者判断 coding agent 已成为不可替代的业务基础设施，并以 Anthropic 近期的口碑滑坡为例，指出关键业务依赖单一厂商的风险。讨论集中在工具与配置的可迁移性，具体方案分布需看评论区，原文未给出统计。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>反映 Claude Code／Codex／Cursor 之间的切换成本正成为采购决策变量；抽象层（统一 agent 配置、MCP 化工具接入、多模型路由）是明确的生态位，谁掌握可移植的 skill/规则格式谁就削弱头部厂商粘性。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>可做 agent 配置与技能的跨平台迁移工具、多供应商路由网关、企业级降级预案咨询。核心风险：多数团队实际切换频率极低，“防锁定”常是采购焦虑而非付费需求，抽象层还会牺牲各家专有能力的上限。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>整理 414 条评论中的去锁定实践清单（配置格式、MCP 化、模型路由），做成“Coding Agent 供应商迁移成本对照表”。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#供应商锁定</span><span class="tag">#Coding Agent</span><span class="tag">#多模型路由</span><span class="tag">#HN热议</span><span class="tag">#基础设施</span>        </div>
+      </article>
+      <article class="card" id="B4" data-domain="agent" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">B4</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.6/10 · 规则 53</span>
+        </div>
+        <h3><a href="https://the-decoder.com/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-cheaper-and-easier-to-automate/" target="_blank" rel="noopener noreferrer">微软研究：30 美元可让 AI 智能体连攻数日</a></h3>
+        <div class="sub-meta">
+          The Decoder · 2027-01-02 01:12 · 14h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>The Decoder 报道假期期间数十起针对企业与政府机构的网络攻击，法国部分公共服务被迫下线，美国多个州进入紧急状态。援引微软研究称，单个攻击者以低至 30 美元的成本即可驱使 AI agents 连续工作数天，且多数案例只需利用已知漏洞。具体攻击样本量与统计口径原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>Agent 自主执行能力被攻防两侧同时验证，安全厂商的差异化正从“检测 AI 生成内容”转向“识别长时程自动化行为链”；对 Agent 平台方而言，沙箱隔离与凭证最小权限将成为企业采购硬指标。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>面向 Agent 平台的运行时行为审计、凭证托管与出网管控，以及面向防守方的自动化补丁优先级排序。核心风险：30 美元是研究演示成本而非真实攻击均价，据此渲染“人人可黑客”易滑向恐慌营销，客户预算仍集中在传统漏洞管理。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>以 30 美元/数天为锚点，拆解自主 Agent 攻击链的四个环节与对应防线，附企业 Agent 部署的最小权限清单。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#AI安全</span><span class="tag">#自主攻击</span><span class="tag">#微软研究</span><span class="tag">#Agent沙箱</span><span class="tag">#漏洞利用</span>        </div>
+      </article>
+      <article class="card" id="B5" data-domain="agent" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">B5</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 7.4/10 · 规则 76</span>
+        </div>
+        <h3><a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noopener noreferrer">MinerU：多格式文档转 Agent 可用 Markdown/JSON</a></h3>
+        <div class="sub-meta">
+          GitHub Trending All · 时间未披露 · GitHub Trending 上榜 · 2 个信源交叉报道 · 6h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>OpenDataLab 的 MinerU 持续位居 GitHub Trending，将 PDF、OFD、Microsoft/WPS Office、OpenDocument、Apple iWork、LaTeX、EPUB 及网页文档转为 LLM 友好的 markdown/JSON，并对扫描件与文档图像执行 OCR。项目已提供面向 Agent 的 skill 描述，主张在解析此类文件时优先调用。解析准确率与吞吐指标原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标 Marker、Docling 及云厂商文档智能 API，差异在格式覆盖面（含 OFD、WPS、iWork 等中文与国产办公场景）与开源可私有化；以 skill 形式嵌入 Agent 工作流是其相对纯 SDK 的分发优势。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>金融、法务、政务的存量文档入库与 RAG 前处理流水线，可按页计费或做私有化交付。核心风险：复杂表格与公式的还原精度决定下游成败，通用开源方案在高价值场景仍需大量人工校验，易沦为免费预处理层。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>用同一批含表格/公式的中文 PDF 横评 MinerU、Marker 与云端文档 API，输出还原度与单页成本对照。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#MinerU</span><span class="tag">#文档解析</span><span class="tag">#RAG</span><span class="tag">#OCR</span><span class="tag">#OpenDataLab</span>        </div>
+      </article>
+      <article class="card" id="B6" data-domain="agent" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">B6</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.3/10 · 规则 50</span>
+        </div>
+        <h3><a href="https://www.huxiu.com/article/4919227.html?f=rss" target="_blank" rel="noopener noreferrer">CES 前瞻：PC 厂商推全天候跑 Agent 的迷你主机</a></h3>
+        <div class="sub-meta">
+          虎嗅 · 2027-01-02 14:02 · 1h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>CES 2027 将于 1 月 6–9 日在拉斯维加斯举行。联想与华硕均把跨设备 AI 助手列为重点，华硕、戴尔、微星在展前推出可全天候运行智能体的迷你台式机，主打把批量图片生成、视频渲染等任务留在家中主机执行。文中将其定位为在换机周期之外再卖一台设备的商业策略，具体机型配置与售价原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>Agent 常驻化把竞争从“AI PC 单机算力”推向“家庭/办公算力分工”，对手是 Mac mini 类小主机与云端 Agent 沙箱；PC 厂商的护城河在渠道与跨设备协同软件，而非模型能力。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>本地 Agent 常驻运行的调度软件、隐私敏感数据的本地处理方案、面向中小工作室的渲染/批处理托管。核心风险：伪需求成分明显——多数长任务云端更便宜且免运维，“给 AI 单配一台电脑”更像厂商造出的换机理由。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>算一笔账：家用迷你主机跑 Agent 与云端沙箱在电费、折旧、并发上的三年 TCO 对比，检验第二台电脑是否成立。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#CES2027</span><span class="tag">#AI PC</span><span class="tag">#常驻Agent</span><span class="tag">#迷你主机</span><span class="tag">#端侧算力</span>        </div>
+      </article>
+      <article class="card" id="B7" data-domain="agent" data-signal="最新·热门">
+        <div class="card-head">
+          <span class="code-badge">B7</span>
+            <span class="sig-badge sig-both">最新·热门</span>
+          <span class="score-badge">质量 7.1/10 · 规则 74</span>
+        </div>
+        <h3><a href="https://github.com/yushui2022/Moltskin-Browser" target="_blank" rel="noopener noreferrer">Moltskin：面向 AI Agent 的开源反指纹浏览器</a></h3>
+        <div class="sub-meta">
+          GitHub Trending Python · 时间未披露 · GitHub Trending 上榜 · 6h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>yushui2022 开源 Moltskin-Browser，基于打补丁的 Chromium 构建反检测指纹浏览器，提供隔离配置文件、代理与本地运行时，明确面向 Claude、GPT/Codex、Antigravity 及 MCP 的 Agent 接入。项目定位多账号与 AI Agent 双用途，Star 数与实测反检测效果原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标 AdsPower、BitBrowser 等商业指纹浏览器与 Browserbase 类云端浏览器基础设施，差异是开源＋本地运行＋原生 MCP 接口，把 Computer Use 的执行环境从云端拉回本地；壁垒在 Chromium 补丁维护而非产品形态。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>为需要登录态的 Agent 任务（比价、投放巡检、社媒运营）提供可控执行环境与代理管理。核心风险：多账号反检测天然贴近平台风控红线，合规与封号风险高，正规企业客户采购意愿受限。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>梳理 Computer Use 的三类执行环境（云端浏览器、本地指纹浏览器、纯视觉桌面）在登录态、成本与合规上的取舍。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#反指纹浏览器</span><span class="tag">#Computer Use</span><span class="tag">#MCP</span><span class="tag">#Chromium</span><span class="tag">#多账号</span>        </div>
+      </article>
+    </section>
+    <section class="domain-section" data-domain="embodied">
+      <div class="domain-header">
+        <span>C. 具身智能与机器人</span>
+        <span class="domain-count">入选 6/10（低于阈值已过滤）</span>
+      </div>
+
+      <article class="card" id="C1" data-domain="embodied" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">C1</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 8.6/10 · 规则 50</span>
+        </div>
+        <h3><a href="https://www.huxiu.com/article/4919204.html?f=rss" target="_blank" rel="noopener noreferrer">Black Forest Labs收购Mimic，欧洲机器人并购纪录刷新</a></h3>
+        <div class="sub-meta">
+          虎嗅 · 2027-01-02 11:34 · 3h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>德国AI图像模型公司Black Forest Labs宣布收购苏黎世机器人公司Mimic Robotics，Dealroom口径估算交易额约3亿美元（非官方披露）。Mimic成立两年多、股权融资不足2000万美元，该价格越过Universal Robots保持十一年的欧洲机器人初创并购纪录，2024年5月首轮资金账面回报约16倍。交易对价结构、是否含对赌与业绩条件原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标的是“通用模型公司向下吞并具身执行层”的路径：与OpenAI自建机器人团队、英伟达以仿真+基础模型绑定本体厂商形成三种不同整合姿势。Mimic的护城河在于灵巧操作数据与硬件本体经验，而非模型能力；被图像/世界模型公司收购，暗示买方看重的是真实操作数据入口而非现成营收。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>可切入方向：为模型公司提供操作数据采集与标注服务、灵巧手/夹爪等模块化本体供应、并购前的技术与数据资产尽调。客户是缺乏物理数据的模型厂与寻求退出的本体初创。核心风险：3亿美元为第三方估算，若实际含大额earn-out，则“16倍回报”叙事失真，据此推高国内本体估值属伪信号。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《模型公司为什么开始买机器人公司》：拆解BFL—Mimic、OpenAI自研、英伟达平台三条整合路线的成本与数据收益对比；附欧洲机器人并购金额时间线与Mimic融资节奏表。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#并购退出</span><span class="tag">#Black Forest Labs</span><span class="tag">#Mimic Robotics</span><span class="tag">#灵巧操作</span><span class="tag">#欧洲机器人</span>        </div>
+      </article>
+      <article class="card" id="C2" data-domain="embodied" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">C2</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 8.0/10 · 规则 52</span>
+        </div>
+        <h3><a href="https://www.ithome.com/1/050/945.htm" target="_blank" rel="noopener noreferrer">马斯克披露Optimus控制延迟：55毫秒动作、110毫秒视觉</a></h3>
+        <div class="sub-meta">
+          IT之家 · 2027-01-02 13:49 · 1h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>1月1日（美东）马斯克与杨立昆在X上就Optimus技术架构达成一致：现有大模型功耗与延迟无法支撑机器人实时控制。马斯克称最终把视觉转成动作的是一个规模“小得惊人”的模型，并给出平均约每55毫秒执行一次动作、视觉处理延迟约110毫秒的数据。该数据为高管社媒口径，无第三方复现或测试条件说明；模型参数量、算力平台原文未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>直接冲击“单一大VLA端到端直控整机”的路线叙事，与Figure Helix、Google Gemini Robotics的双系统分层形成呼应但更极端——把高层推理彻底移出实时回路。对国内主打大模型直控的人形厂商是路线级压力；差异化落在小模型的蒸馏效率与板端功耗，而非参数规模。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>机会在实时控制层：低延迟视觉前端、动作专家小模型蒸馏工具链、板端推理与功耗优化、时延基准测试服务，客户为整机厂与芯片方案商。核心风险：55ms/110ms未说明任务复杂度与是否含规划回路，直接拿来做国产对标KPI容易变成营销数字游戏。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《人形机器人的延迟账本》：把55ms动作周期、110ms视觉延迟拆成分层架构时序图，对比大模型直控方案的实测时延量级，讨论“多大算实时”。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#Optimus</span><span class="tag">#实时控制</span><span class="tag">#分层架构</span><span class="tag">#推理延迟</span><span class="tag">#杨立昆</span>        </div>
+      </article>
+      <article class="card" id="C3" data-domain="embodied" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">C3</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.6/10 · 规则 57</span>
+        </div>
+        <h3><a href="https://www.huxiu.com/article/4919219.html?f=rss" target="_blank" rel="noopener noreferrer">2026具身智能上下半年反转：融资935亿后9月急冷</a></h3>
+        <div class="sub-meta">
+          虎嗅 · 2027-01-02 12:28 · 2h 内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>《科创板日报》统计：2026年上半年国内人形整机产品超400款、产量超4万台，全年预计破10万台；具身智能赛道融资322起、约935亿元，较2025年上半年增长约5倍，半年总额超2025年全年。9月起交易数与金额快速回落，2025年初至2026年11月至少29家机器人公司出现经营危机。文中提及OpenAI推出GPT-6 Astra等模型控制机器人引发“向通用模型投降”争论，相关模型细节原文未展开。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>行业从整机数量竞赛转向存活竞赛：400款整机对应4万台产量，意味着单款平均出货极低，同质化严重。资本收缩期头部集中效应会强化，具备真实交付场景与现金流的公司相对受益；纯demo型本体厂与二级供应商是最先出清的一层。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>可切入：不良资产与团队并购撮合、产线代工与共享制造、面向存量机器人的运维与备件生意。客户为地方产业基金、代工厂与已部署终端客户。核心风险：统计口径混杂（“整机口径”与“具身赛道口径”不可加总），把935亿当作可服务市场规模做商业计划是典型伪需求推演。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《400款整机、4万台产量：具身智能的产能过剩账》：用单款平均出货、融资月度曲线与29家危机名单三组数据，论证2027洗牌路径与幸存者特征。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#融资降温</span><span class="tag">#产能过剩</span><span class="tag">#行业洗牌</span><span class="tag">#人形整机</span><span class="tag">#科创板日报</span>        </div>
+      </article>
+      <article class="card" id="C4" data-domain="embodied" data-signal="热门">
+        <div class="card-head">
+          <span class="code-badge">C4</span>
+            <span class="sig-badge sig-hot">热门</span>
+          <span class="score-badge">质量 7.4/10 · 规则 67</span>
+        </div>
+        <h3><a href="https://heavytechasia.com/jd-com-to-train-100-000-engineers-to-run-robots-remotely/" target="_blank" rel="noopener noreferrer">京东拟培训10万名工程师远程操控机器人</a></h3>
+        <div class="sub-meta">
+          Hacker News · 2026-12-30 22:51 · HN 106 pts / 102 评 · 2.7 天内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>据Heavy Tech Asia报道，京东计划培训10万名工程师远程操控机器人，Hacker News获106分、102条评论。报道指向以人力遥操作承接机器人尚不能自主完成的任务。培训周期、单人成本、机器人部署规模与具体业务线原文未披露，10万为目标人数而非已到岗人数。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>对标特斯拉Optimus数据采集员、Figure与1X的teleop数据团队，差异在京东把遥操作与自有物流履约场景直接绑定，形成“人力兜底交付＋数据回流”的闭环。护城河是真实订单密度与场景多样性，而非算法；同时也暴露当前自主率在商用场景仍不足以无人化运行。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>机会在遥操作基础设施：低延迟视频回传与力反馈设备、多人调度与工时结算SaaS、遥操作数据清洗与技能标注外包，客户为电商物流与工业巡检运营方。核心风险：若单机需长期1:1人盯，人力成本将吃掉机器人ROI，规模化招聘可能只是过渡期成本项而非可持续商业模式。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《十万人遥控机器人：是就业故事还是数据工程》：测算1:1与1:N遥操作下的人力成本临界点，对比特斯拉/1X数据采集团队规模与用途差异。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#京东</span><span class="tag">#遥操作</span><span class="tag">#数据采集</span><span class="tag">#物流机器人</span><span class="tag">#人机比</span>        </div>
+      </article>
+      <article class="card" id="C5" data-domain="embodied" data-signal="热门">
+        <div class="card-head">
+          <span class="code-badge">C5</span>
+            <span class="sig-badge sig-hot">热门</span>
+          <span class="score-badge">质量 7.3/10 · 规则 71</span>
+        </div>
+        <h3><a href="https://huggingface.co/papers/2612.51119" target="_blank" rel="noopener noreferrer">RoboITT：用失败回放与主动/被动接管改进VLA策略</a></h3>
+        <div class="sub-meta">
+          HuggingFace Daily Papers · 2026-12-31 03:00 · HF 22 upvotes · 2 个信源交叉报道 · 2.5 天内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>论文提出RoboITT，通过回放失败试验并引入主动式与反应式人类接管，对动作段与缺陷段做掩码训练，以提升视觉-语言-动作策略表现，在仿真与实物任务中均报告成功率提升。HuggingFace Daily Papers获22次upvote。具体基座模型、任务集与提升幅度摘要未给出，需查原文。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>与HG-DAgger类交互式模仿、RECAP类critic方法构成同一问题空间的竞争解法：前者丢弃失败rollout，后者承担critic开销与噪声优势标签。RoboITT的差异是把失败样本按接管类型分段利用，属于数据效率层面的工程增量，而非新架构。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>可切入：面向本体厂的失败数据回收与接管标注流水线、遥操作工位软件中的“接管事件埋点”模块、微调即服务。客户为已有真机队列但成功率卡在长尾的团队。核心风险：依赖人工接管介入，若接管时机判定不准，掩码监督会引入偏置，实盘收益可能远低于论文设定。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《失败数据怎么用最划算》：把RoboITT、CFG-DAgger、HG-DAgger、RECAP放在一张表里比对样本利用率、人工介入成本与额外模块开销。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#VLA</span><span class="tag">#失败回放</span><span class="tag">#人类接管</span><span class="tag">#模仿学习</span><span class="tag">#数据效率</span>        </div>
+      </article>
+      <article class="card" id="C6" data-domain="embodied" data-signal="最新">
+        <div class="card-head">
+          <span class="code-badge">C6</span>
+            <span class="sig-badge sig-new">最新</span>
+          <span class="score-badge">质量 7.1/10 · 规则 48</span>
+        </div>
+        <h3><a href="http://arxiv.org/abs/2612.51021v1" target="_blank" rel="noopener noreferrer">CFG-DAgger：用纠正学习让VLA流策略避开错误状态</a></h3>
+        <div class="sub-meta">
+          arXiv (cs.RO) · 2027-01-01 02:02 · 1.5 天内发布
+        </div>
+        <div class="grid">
+          <div class="block">
+            <div class="block-label">核心事实</div>
+            <div>论文指出经模仿微调的VLA流策略会漂移到未覆盖状态：HG-DAgger类方法模仿专家纠正但丢弃失败的自主rollout，RECAP类critic方法保留失败却带来critic开销与高失败率下的噪声优势标签。作者提出CFG-DAgger，主张利用遥操作纠正信号引导策略远离错误。具体成功率数值与实验平台摘要未披露。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">竞品信号</div>
+            <div>直接对标Physical Intelligence的RECAP与经典HG-DAgger，卖点是无critic的低开销纠偏，适合算力受限的真机微调场景。与RoboITT同期出现，说明“失败与纠正数据如何计价”已成为VLA后训练的主战场。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">商业机会与风险</div>
+            <div>机会在于把纠偏训练封装成可复用的后训练套件，卖给已有预训练VLA但缺现场适配能力的集成商；也可做纠正数据采集规范与质检工具。核心风险：方法收益高度依赖专家纠正质量与覆盖度，缺乏统一评测时容易沦为论文级增量，采购方难以验证。</div>
+          </div>
+          <div class="block">
+            <div class="block-label">内容素材角度</div>
+            <div>《VLA后训练的三条路：丢失败、留失败、还是只学纠正》，用训练成本与人工介入量两个轴给方法定位。</div>
+          </div>
+        </div>
+        <div class="tags">
+<span class="tag">#CFG-DAgger</span><span class="tag">#流策略</span><span class="tag">#RECAP</span><span class="tag">#在线纠偏</span><span class="tag">#后训练</span>        </div>
+      </article>
+    </section>
+
+    <details class="audit">
+      <summary>数据源运行日志（共 24 个公开源）</summary>
+      <table>
+        <thead>
+          <tr><th>数据源</th><th>状态</th><th>采集数</th><th>错误信息</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>API:GitHubSearch</td>
+            <td>ok</td>
+            <td>30</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>API:HackerNews</td>
+            <td>ok</td>
+            <td>41</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>API:HuggingFacePapers</td>
+            <td>ok</td>
+            <td>9</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>API:arXiv</td>
+            <td>ok</td>
+            <td>50</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:Anthropic News</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:GitHub Trending All</td>
+            <td>ok</td>
+            <td>11</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:GitHub Trending Python</td>
+            <td>ok</td>
+            <td>16</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:Google DeepMind</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:HuggingFace Blog</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:IEEE Spectrum AI</td>
+            <td>ok</td>
+            <td>30</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:IEEE Spectrum Robotics</td>
+            <td>ok</td>
+            <td>30</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:IT之家</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:InfoQ中文</td>
+            <td>ok</td>
+            <td>20</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:MarkTechPost</td>
+            <td>ok</td>
+            <td>10</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:NVIDIA Blog</td>
+            <td>ok</td>
+            <td>18</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:OpenAI News</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:Product Hunt</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:Robohub</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:Simon Willison</td>
+            <td>ok</td>
+            <td>30</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:TechCrunch AI</td>
+            <td>ok</td>
+            <td>20</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:The Decoder</td>
+            <td>ok</td>
+            <td>10</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:开源中国</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:虎嗅</td>
+            <td>ok</td>
+            <td>40</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>RSS:量子位</td>
+            <td>error</td>
+            <td>0</td>
+            <td>ConnectTimeout: _ssl.c:1001: The handshake operation timed out</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <script>
+    let activeDomain = "all";
+    let activeSignal = "all";
+
+    function applyFilters() {
+      document.querySelectorAll(".domain-section").forEach(sec => {
+        const d = sec.dataset.domain;
+        sec.classList.toggle("hidden", activeDomain !== "all" && d !== activeDomain);
+      });
+      document.querySelectorAll(".card").forEach(card => {
+        const sig = card.dataset.signal || "";
+        const matchSignal = activeSignal === "all" || sig.includes(activeSignal);
+        card.classList.toggle("hidden", !matchSignal);
+      });
+    }
+
+    document.querySelectorAll("#domainFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#domainFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeDomain = btn.dataset.domain;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll("#signalFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#signalFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSignal = btn.dataset.signal;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll(".pick-item").forEach(link => {
+      link.addEventListener("click", () => {
+        activeDomain = "all";
+        activeSignal = "all";
+        document.querySelectorAll("#domainFilters .filter-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        document.querySelectorAll("#signalFilters .filter-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+        applyFilters();
+      });
+    });
+  </script>
+</body>
+</html>

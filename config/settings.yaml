@@ -1,0 +1,183 @@
+# 全局运行与质量过滤策略（可按需微调，无需改代码）
+
+timezone: "Asia/Shanghai"
+
+# 可选：自定义你的个人视角/关注目标（留空则保持通用客观视角）
+# 例如："关注中小团队可切入的AI应用与具身智能上下游配套卖水人机会"
+analyst_perspective: ""
+
+# 两大关注领域（编号前缀固定为 A / B，方便微信端快速索引与后期回复编号展开）
+domains:
+  ai:
+    code_prefix: "A"
+    name: "AI 与大模型"
+    short_name: "AI"
+    description: "基础大模型、多模态、推理/训练架构、算力芯片、AI 商业产品与投融资"
+    max_items: 10
+    target_latest_ratio: 0.5
+    keywords:
+      strong:
+        - "llm"
+        - "large language model"
+        - "foundation model"
+        - "multimodal"
+        - "reasoning model"
+        - "world model"
+        - "openai"
+        - "anthropic"
+        - "claude"
+        - "gemini"
+        - "deepseek"
+        - "qwen"
+        - "llama"
+        - "mistral"
+        - "sora"
+        - "diffusion"
+        - "vlm"
+        - "大模型"
+        - "多模态"
+        - "推理模型"
+        - "世界模型"
+        - "生成式ai"
+        - "算力"
+        - "ai芯片"
+        - "ai融资"
+        - "ai原生"
+      normal:
+        - "artificial intelligence"
+        - "generative ai"
+        - "transformer"
+        - "fine-tuning"
+        - "rlhf"
+        - "post-training"
+        - "inference"
+        - "benchmark"
+        - "gpu"
+        - "nvidia"
+        - "hugging face"
+        - "人工智能"
+        - "开源模型"
+        - "模型发布"
+        - "基准测试"
+        - "ai应用"
+        - "ai搜索"
+        - "视频生成"
+        - "语音模型"
+
+  embodied:
+    code_prefix: "B"
+    name: "具身智能与机器人"
+    short_name: "具身智能"
+    description: "人形机器人、VLA 具身模型、灵巧手、操作/运动控制、仿真平台、量产与商业落地"
+    max_items: 10
+    target_latest_ratio: 0.5
+    keywords:
+      strong:
+        - "embodied ai"
+        - "embodied intelligence"
+        - "humanoid"
+        - "humanoid robot"
+        - "vision-language-action"
+        - "vla model"
+        - "vla "
+        - "dexterous hand"
+        - "dexterous manipulation"
+        - "physical ai"
+        - "unitree"
+        - "figure ai"
+        - "boston dynamics"
+        - "agility robotics"
+        - "1x technologies"
+        - "physical intelligence"
+        - "skild ai"
+        - "apptronik"
+        - "optimus"
+        - "isaac sim"
+        - "isaac lab"
+        - "groot"
+        - "mujoco"
+        - "teleoperation"
+        - "sim-to-real"
+        - "sim2real"
+        - "具身智能"
+        - "人形机器人"
+        - "灵巧手"
+        - "宇树"
+        - "智元"
+        - "银河通用"
+        - "星海图"
+        - "优必选"
+        - "傅利叶"
+        - "物理ai"
+        - "机器人大模型"
+      normal:
+        - "robot"
+        - "robots"
+        - "robotics"
+        - "robotic"
+        - "manipulation"
+        - "locomotion"
+        - "quadruped"
+        - "actuator"
+        - "gripper"
+        - "bimanual"
+        - "policy learning"
+        - "imitation learning"
+        - "end-effector"
+        - "机器人"
+        - "机器狗"
+        - "四足机器人"
+        - "双臂"
+        - "遥操作"
+        - "抓取"
+        - "仿真训练"
+        - "运动控制"
+        - "量产"
+
+# 宁缺毋滥策略与冷热判定参数
+filtering:
+  # 严格宁缺毋滥：不强制补满 10 条，低于质量阈值直接丢弃
+  strict_quality_mode: true
+  # “最新”时间窗口（小时）
+  latest_window_hours: 48
+  # “热门”允许的最大回溯窗口（小时，即 7 天内持续发酵的高热项目/新闻）
+  hot_window_hours: 168
+  # SQLite 历史去重记忆天数（防止同一事件连续多天重复推送）
+  dedup_memory_days: 7
+  # 规则层最低准入分（0-100），过低直接过滤不送 LLM，节省成本
+  min_rule_score: 26.0
+  # 每方向送给 LLM 深度筛选的候选上限
+  llm_candidate_pool_per_domain: 14
+  # LLM 质量门槛（1-10 分）：低于此分数直接淘汰，宁缺毋滥
+  min_llm_quality_score: 7.0
+  # 标题相似度去重阈值（0-1）
+  title_similarity_threshold: 0.72
+
+# 噪声词惩罚（明显水文/纯广告/招聘/非目标硬件消费新闻降权）
+noise_keywords:
+  - "招聘"
+  - "内推"
+  - "优惠券"
+  - "限时折扣"
+  - "抽奖"
+  - "买一送一"
+  - "扫地机器人测评"
+  - "家电促销"
+  - "股票推荐"
+  - "hiring"
+  - "job opening"
+  - "sponsored post"
+  - "giveaway"
+  - "synthesizer"
+  - "crack"
+  - "keygen"
+  - "vst plugin"
+
+# 输出与归档路径
+output:
+  db_path: "data/intel.db"
+  snapshots_dir: "data/snapshots"
+  markdown_dir: "reports"
+  html_dir: "docs/reports"
+  site_root: "docs"
+  top_must_reads: 3
